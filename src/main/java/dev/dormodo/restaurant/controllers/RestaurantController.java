@@ -14,7 +14,7 @@ import static org.springframework.http.HttpStatus.*;
 @RestController
 @RequestMapping("/api/restaurants")
 @RequiredArgsConstructor
-@Profile("!photos")
+@Profile("!photos & !render")
 public class RestaurantController {
     private final CatalogService service;
     private final RestaurantSearch search;

@@ -12,7 +12,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import java.util.TreeMap;
 import static org.springframework.http.HttpStatus.*;
 
-@RestControllerAdvice(assignableTypes = RestaurantController.class)
+@RestControllerAdvice(assignableTypes = {RestaurantController.class, RenderCatalog.class})
 public class CatalogErrors {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ProblemDetail validation(MethodArgumentNotValidException ex) {

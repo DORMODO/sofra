@@ -103,3 +103,11 @@ npm run start -- --hostname 127.0.0.1
 Import [the collection](postman/Restaurant.postman_collection.json). Set `accessToken` locally to a short-lived realm access token. Select a local PNG or JPEG in the upload request. The collection stores created IDs for later requests. It omits automated deletes. Keep tokens out of exports and Git.
 
 To run only the photo demo, start Keycloak and use `--spring.profiles.active=photos` as the only profile argument to the Java command. This disables the catalog and Elasticsearch repositories.
+
+## Render deployment
+
+[Deploy the Spring Boot preview to Render](https://dashboard.render.com/blueprint/new?repo=https://github.com/DORMODO/sofra)
+
+The [Blueprint](render.yaml) declares one free Docker web service with a health check at `/healthz`. The multi-stage build exports Next.js pages and packages the Java API. Spring Boot serves both from one origin. The `render` profile uses an in-memory restaurant catalog and private, browser-scoped sample reviews. It does not provision a database, Elasticsearch, Keycloak or persistent disk. Deploys are manual.
+
+To test the image locally, run `docker build -t sofra-preview .` followed by `docker run --rm -p 127.0.0.1:10000:10000 sofra-preview` and open http://localhost:10000.

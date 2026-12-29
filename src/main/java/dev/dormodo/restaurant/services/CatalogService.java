@@ -16,7 +16,7 @@ import java.util.*;
 import static org.springframework.http.HttpStatus.*;
 
 @Service
-@Profile("!photos")
+@Profile("!photos & !render")
 @RequiredArgsConstructor
 public class CatalogService {
     private final RestaurantRepository repository;
@@ -113,8 +113,11 @@ public class CatalogService {
     }
 
     public Results<ReviewView> reviews(String id, String sort, int page, int size) {
+        return pageReviews(get(id).getReviews(),sort,page,size);
+    }
+
+    public static Results<ReviewView> pageReviews(List<Review> reviews, String sort, int page, int size) {
         checkPage(page,size);
-        List<Review> reviews = get(id).getReviews();
         Comparator<Review> order = switch (sort) {
             case "datePosted,desc", "datePosted,asc" -> Comparator.comparing(Review::getDatePosted);
             case "rating,desc", "rating,asc" -> Comparator.comparing(Review::getRating);

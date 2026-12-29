@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 @io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "bearer")
+@org.springframework.context.annotation.Profile("!render")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/photos")

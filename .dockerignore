@@ -1,0 +1,17 @@
+**
+!pom.xml
+!src/
+!src/**
+!frontend/
+!frontend/**
+!live/
+!live/export.mjs
+!live/catalog.json
+frontend/.env*
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.git/
+frontend/*.tsbuildinfo
+live/.build-*/
+live/.output

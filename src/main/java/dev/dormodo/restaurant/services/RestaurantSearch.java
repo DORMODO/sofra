@@ -15,7 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
 @Service
-@Profile("!photos")
+@Profile("!photos & !render")
 @RequiredArgsConstructor
 public class RestaurantSearch {
     public enum Order { relevance, rating, nearest }

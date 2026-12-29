@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 @Component
-@Profile("demo & !photos")
+@Profile("demo & !photos & !render")
 @RequiredArgsConstructor
 public class DemoCatalog implements ApplicationRunner {
     private final RestaurantRepository repository;
@@ -33,7 +33,7 @@ public class DemoCatalog implements ApplicationRunner {
         ));
     }
 
-    static Restaurant sample(String name,String cuisine,String district,double lat,double lon,int... ratings) {
+    public static Restaurant sample(String name,String cuisine,String district,double lat,double lon,int... ratings) {
         var reviews = new ArrayList<Review>();
         var comments = List.of("We shared a few starters. Save room for the house dessert.",
                 "Go early for a quiet table by the window.", "The staff helped us choose dishes to share.");
