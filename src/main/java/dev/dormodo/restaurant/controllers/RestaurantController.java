@@ -6,7 +6,6 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
-import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -23,10 +22,11 @@ public class RestaurantController {
     @GetMapping
     Results<RestaurantView> search(@RequestParam(defaultValue="") String q,
             @RequestParam(defaultValue="0") double minRating,
+            @RequestParam(defaultValue="relevance") RestaurantSearch.Order order,
             @RequestParam(required=false) Double latitude, @RequestParam(required=false) Double longitude,
             @RequestParam(required=false) Double radius, @RequestParam(defaultValue="1") int page,
             @RequestParam(defaultValue="20") int size) {
-        return search.search(q,minRating,latitude,longitude,radius,page,size);
+        return search.search(q,minRating,latitude,longitude,radius,page,size,order);
     }
 
     @GetMapping("/{id}")
@@ -87,8 +87,4 @@ public class RestaurantController {
     void deleteReview(@PathVariable String id, @PathVariable String reviewId, @AuthenticationPrincipal Jwt jwt) {
         service.deleteReview(id,reviewId,jwt);
     }
-
-    @ExceptionHandler({OptimisticLockingFailureException.class, org.springframework.data.elasticsearch.VersionConflictException.class})
-    @ResponseStatus(CONFLICT)
-    void conflict() {}
 }

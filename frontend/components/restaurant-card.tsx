@@ -1,76 +1,21 @@
-import Image from "@/components/authenticated-image";
 import Link from "next/link";
-import { Star } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { RestaurantSummary } from "@/domain/domain";
+import {ArrowUpRight, MapPin, Star} from "lucide-react";
+import Cover from "./dish";
+import {RestaurantSummary} from "@/domain/domain";
 
-interface RestaurantCardProps {
-  restaurant: RestaurantSummary;
-}
-
-const getImage = (restaurant: RestaurantSummary) => {
-  if (
-    restaurant.photos &&
-    null != restaurant.photos[0] &&
-    null != restaurant.photos[0].url
-  ) {
-    return `/api/photos/${restaurant.photos[0].url}`;
-  } else {
-    return null;
-  }
-};
-
-export default function RestaurantCard({ restaurant }: RestaurantCardProps) {
-  return (
-    <Link href={`/restaurants/${restaurant.id}`}>
-      <Card className="overflow-hidden hover:shadow-lg transition-shadow">
-        <div className="p-4">
-          <div className="flex items-center gap-3 mb-4">
-            {/* <Avatar>
-              <AvatarImage src={restaurant.latestReview?.user.avatar} />
-              <AvatarFallback>{restaurant.latestReview?.user.name[0]}</AvatarFallback>
-            </Avatar> */}
-            <div>
-              <p className="font-medium">{restaurant.name}</p>
-              <p className="text-sm text-muted-foreground">
-                {restaurant.address.city}, {restaurant.address.country}
-              </p>
-            </div>
-          </div>
-          <div className="aspect-[4/3] relative mb-4">
-            <Image
-              src={
-                getImage(restaurant) || "/hero-image.jpg"
-              }
-              alt={restaurant.name}
-              fill
-              className="object-cover rounded-md"
-            />
-          </div>
-          <h2 className="text-xl font-semibold mb-2">{restaurant.name}</h2>
-          <div className="flex items-center gap-1 mb-2">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star
-                key={i}
-                className={`w-4 h-4 ${
-                  restaurant.averageRating && i < restaurant.averageRating
-                    ? "text-yellow-400 fill-yellow-400"
-                    : "text-gray-300"
-                }`}
-              />
-            ))}
-          </div>
-          <p className="text-sm text-muted-foreground mb-4">
-            {/* {restaurant.latestReview?.content} */}
-            {restaurant.cuisineType} Cuisine
-          </p>
-          <p className="border-t pt-4 text-sm">
-            {restaurant.totalReviews
-              ? (restaurant.averageRating ?? 0).toFixed(1) + " / 5 · " + restaurant.totalReviews + " reviews"
-              : "No reviews yet"}
-          </p>
-        </div>
-      </Card>
-    </Link>
-  );
+export default function RestaurantCard({restaurant:r}:{restaurant:RestaurantSummary}) {
+  return <Link href={`/restaurants/${r.id}`} className="listing">
+    <div className="plate"><Cover restaurant={r}/></div>
+    <div className="listing-copy">
+      <div className="flex items-center justify-between gap-2">
+        <span className="cuisine">{r.cuisineType}</span>
+        <span className="flex items-center gap-1 text-sm font-bold">
+          <Star size={15} fill="#f2b232" color="#d88b17"/>
+          {r.totalReviews ? <>{r.averageRating?.toFixed(1)} <small>({r.totalReviews})</small></> : "New"}
+        </span>
+      </div>
+      <h3>{r.name}<ArrowUpRight size={21}/></h3>
+      <p><MapPin size={15}/>{[r.address.streetName,r.address.city].filter(Boolean).join(", ")}</p>
+    </div>
+  </Link>;
 }

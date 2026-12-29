@@ -1,23 +1,20 @@
-export default function Hero() {
-  return (
-    <div className="relative h-[400px] mb-8">
-      <div className="absolute inset-0">
-        <img
-          src="/hero-image.jpg?height=400&width=1920"
-          alt="Restaurant interior"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-black/50" />
-      </div>
-      <div className="relative max-w-[1200px] mx-auto h-full flex flex-col justify-center px-4">
-        <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
-          Discover Your Next Favorite Restaurant
-        </h1>
-        <p className="text-lg md:text-xl text-white/90 max-w-[600px]">
-          Read authentic reviews from real diners and find the perfect spot for
-          your next meal.
-        </p>
-      </div>
+import {TableArt} from "./dish";
+import {Search, ArrowRight} from "lucide-react";
+
+export default function Hero({query, setQuery, submit}:{
+  query:string;setQuery:(value:string)=>void;submit:()=>void
+}) {
+  return <section className="mast">
+    <div className="mast-copy">
+      <p className="eyebrow">The restaurant guide</p>
+      <h1>Find your next<br/><em>favorite table.</em></h1>
+      <form role="search" onSubmit={e=>{e.preventDefault();submit();}}>
+        <Search size={21} aria-hidden/>
+        <input type="search" maxLength={150} value={query} onChange={e=>setQuery(e.target.value)}
+          aria-label="Restaurant or cuisine" placeholder="Restaurant or cuisine"/>
+        <button>Search <ArrowRight size={17}/></button>
+      </form>
     </div>
-  );
+    <div className="art"><TableArt hero/></div>
+  </section>;
 }

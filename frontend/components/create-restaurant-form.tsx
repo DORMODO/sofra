@@ -178,9 +178,9 @@ export default function RestaurantForm({
         <h2 className="text-xl font-semibold mb-4">Operating Hours</h2>
         <div className="space-y-4">
           {daysOfWeek.map((day) => (
-            <div key={day} className="flex items-center space-x-4">
+            <div key={day} className="flex flex-wrap items-center gap-2">
               <Label className="w-24 capitalize">{day}</Label>
-              <div className="flex-1 space-x-2">
+              <div className="flex flex-wrap items-center gap-1">
                 <Input
                   type="time"
                   className="w-[120px] inline-block"
@@ -304,7 +304,7 @@ export default function RestaurantForm({
         </div>
       </div>
 
-      {error && <p>Error: {error}</p>}
+      {error && <p role="alert" className="text-red-700">{error}</p>}
 
       {/* Submit Button */}
       <Button type="submit" className="w-full">

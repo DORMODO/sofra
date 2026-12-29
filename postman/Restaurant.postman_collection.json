@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Restaurant Review • local",
+    "name": "Sofra • local",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -246,6 +246,26 @@
         "auth": {
           "type": "noauth"
         }
+      }
+    },
+    {
+      "name": "Closest restaurants in Cairo",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/restaurants?latitude=30.06&longitude=31.22&radius=20&order=nearest"
+      }
+    },
+    {
+      "name": "Top rated restaurants",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/restaurants?minRating=4&order=rating"
       }
     }
   ]

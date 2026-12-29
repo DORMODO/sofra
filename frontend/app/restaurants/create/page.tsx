@@ -104,7 +104,10 @@ export default function CreateRestaurantPage() {
         // This confirms it's an Axios error
         if (err.response?.status === 400) {
           // Extract the JSON error body
-          const errorData = err.response.data?.message;
+          const problem = err.response.data;
+          const errorData = problem?.fields
+            ? Object.entries(problem.fields).map(([field, message]) => field + " " + message).join(". ")
+            : problem?.detail;
           setError(errorData || "Check all fields, including opening and closing times.");
         } else {
           // Handle other status codes

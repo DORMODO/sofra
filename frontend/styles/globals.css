@@ -92,3 +92,104 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+:root {
+  --background: 45 43% 97%;
+  --foreground: 164 46% 15%;
+  --primary: 164 51% 18%;
+  --muted-foreground: 160 10% 36%;
+  --ring: 164 51% 30%;
+  --border: 42 21% 85%;
+  --input: 42 21% 78%;
+  --radius: 1rem;
+}
+body { min-height:100vh; display:flex; flex-direction:column; }
+h1,h2,h3,.wordmark,.guide-footer span {
+  font-family: Georgia,"Times New Roman",serif;
+  letter-spacing:-.038em;
+  overflow-wrap:anywhere;
+}
+.guide,.topbar,.guide-footer {width:min(1180px,92%);margin-inline:auto}
+.topbar,.topbar nav,.wordmark,.guide-footer,.section-title,.filters,.explore,
+.filters button,.filters label,.listing h3,.listing p,.mast form,.mast button {
+  display:flex;align-items:center
+}
+.topbar,.guide-footer,.explore,.listing h3 {justify-content:space-between}
+.topbar {height:86px}
+.wordmark {font-size:37px;gap:8px;font-weight:bold;letter-spacing:-.06em}
+.wordmark svg {color:#e25327;fill:#ffdda6;transform:rotate(-12deg)}
+.topbar nav {gap:28px;font-weight:600;font-size:14px}
+.topbar button,.mast button {border-radius:100px}
+.topbar button {padding-inline:24px}
+.mast {background:#123e34;color:#fff9ec;border-radius:30px;position:relative;overflow:hidden;isolation:isolate}
+.art {position:absolute;right:0;top:0;width:48%;height:100%;z-index:-1}
+.mast-copy {padding:52px 0 55px 5.3%;width:53%}
+.eyebrow,.cuisine {letter-spacing:.16em;text-transform:uppercase;font-weight:700;font-size:11px}
+.eyebrow {color:#ffd084;display:flex;align-items:center;gap:12px}
+.eyebrow:before {content:"";display:block;width:30px;height:2px;background:currentColor}
+.mast h1 {font-size:clamp(46px,6.1vw,83px);line-height:.98;font-weight:500;margin:19px 0 32px}
+.mast em {color:#ffcb80}
+.mast form {max-width:500px;background:white;color:#15362e;gap:12px;border-radius:42px;padding:7px 7px 7px 22px}
+.mast form:focus-within {outline:3px solid #ffcb80;outline-offset:3px}
+.mast input {flex:1;min-width:0;outline:none;font-size:16px}
+.mast input::placeholder {color:#626c68}
+.mast button {background:#ba421d;color:white;gap:9px;padding:14px 23px;font-weight:600;font-size:14px}
+.mast button:hover {background:#993015}
+.explore {margin:43px 0 24px;gap:20px;flex-wrap:wrap;scroll-margin-top:18px}
+.section-title {gap:13px}
+.section-title h2 {font-size:clamp(29px,3.2vw,42px);line-height:1.1}
+.section-title span:not(:empty) {background:#ebe9df;padding:3px 10px;border-radius:20px;font-size:14px;font-weight:600}
+.filters {gap:8px;flex-wrap:wrap}
+.filters button,.filters label {gap:6px;border:1px solid #d6d8cd;border-radius:25px;background:white;font-size:14px;min-height:40px;padding:0 15px;font-weight:500}
+.filters select {background:transparent;cursor:pointer}
+.filters button:hover {border-color:#123e34}
+.filters button[aria-pressed=true] {background:#123e34;color:white}
+.listings {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.listing {border:1px solid #e5e1d7;border-radius:22px;overflow:hidden;background:white;transition:box-shadow .2s}
+.listing:hover,.listing:focus-visible {box-shadow:0 9px 30px #20352518}
+.plate {position:relative;aspect-ratio:1.78;overflow:hidden}
+.plate svg {transition:transform .35s}
+.listing:hover .plate svg {transform:scale(1.045)}
+.listing-copy {padding:21px 22px 24px}
+.listing h3 {font-size:29px;line-height:1.18;margin:9px 0;font-weight:600}
+.listing h3 svg {flex:none}
+.listing p,.listing small {font-size:14px;gap:6px;color:#586862;font-weight:400;overflow-wrap:anywhere}
+.cuisine {color:#a63d18;overflow-wrap:anywhere}
+.notice {padding:55px 12px;text-align:center;border:1px dashed #c7cabd;border-radius:22px}
+.notice h3 {font-size:30px;margin:10px}
+.notice svg {margin:auto}
+.guide-footer {margin-top:auto;padding:60px 0 32px;font-size:14px}
+.guide-footer span {font-size:26px;font-weight:bold}
+body > div[class*="max-w-"] {width:100%}
+form input:not([type=search]),form textarea {background:white}
+form label {font-weight:600}
+@media(max-width:940px) {
+  .listings {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .art {right:-5%}
+  .mast-copy {width:58%}
+  .mast button {padding-inline:16px}
+}
+@media(max-width:680px) {
+  .topbar {height:70px}
+  .wordmark {font-size:30px}
+  .wordmark svg {width:27px}
+  .topbar nav {gap:14px}
+  .topbar button {padding-inline:15px;height:36px}
+  .mast {border-radius:21px}
+  .mast-copy {padding:28px 18px 20px;width:100%}
+  .mast h1 {font-size:clamp(35px,9.8vw,56px);margin:18px 0 24px}
+  .eyebrow {font-size:9px;letter-spacing:.12em;gap:6px}
+  .eyebrow:before {width:13px}
+  .art {width:54%;height:160px;right:-17%;top:8px}
+  .mast form {padding:5px 5px 5px 12px;gap:6px}
+  .mast button {padding:11px 15px}
+  .mast button svg {display:none}
+  .mast input {font-size:14px}
+  .explore {margin:30px 0 18px;gap:16px}
+  .filters {gap:6px}
+  .filters button,.filters label {font-size:13px;padding-inline:11px;min-height:36px}
+  .listings {grid-template-columns:minmax(0,1fr);gap:18px}
+  .listing-copy {padding:18px}
+  .listing h3 {font-size:26px}
+}
+@media(prefers-reduced-motion:reduce){.plate svg,.listing {transition:none}}

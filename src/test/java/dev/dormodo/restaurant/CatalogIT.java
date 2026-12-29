@@ -23,6 +23,7 @@ import java.util.*;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.*;
 
+@ActiveProfiles("demo")
 @Testcontainers
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT)
 class CatalogIT {
@@ -118,7 +119,12 @@ class CatalogIT {
                 """;
         request("POST",root,null,body,401);
         String owner = login("owner"), guest = login("guest");
-        request("POST",root,owner,"{}",400);
+        assertEquals(6,request("GET",root,null,"",200).path("content").size());
+        var invalid = request("POST",root,owner,"{}",400);
+        assertTrue(invalid.path("fields").has("name"));
+        assertTrue(invalid.path("fields").has("address"));
+        request("GET",root+"?order=nearest",null,"",400);
+        request("GET",root+"?order=unknown",null,"",400);
         String item = root+"/"+request("POST",root,owner,body,201).get("id").asText();
         request("PUT",item,guest,body,403);
         request("PUT",item,owner,body.replace("Nile","Delta"),200);
@@ -140,6 +146,13 @@ class CatalogIT {
         assertEquals(1,request("GET",query+"30",null,"",200).get("content").size());
         assertEquals(0,request("GET",query+"40",null,"",200).get("content").size());
         request("GET",root+"?radius=1",null,"",400);
+        String other = root+"/"+request("POST",root,guest,
+                body.replace("Nile","Palms").replace("30,","30.05,"),201).get("id").asText();
+        assertEquals("Delta",request("GET",root+"?order=rating&latitude=30&longitude=31&radius=10",null,"",200)
+                .path("content").get(0).path("name").asText());
+        assertEquals("Palms",request("GET",root+"?order=nearest&latitude=30.05&longitude=31&radius=10",null,"",200)
+                .path("content").get(0).path("name").asText());
+        request("DELETE",other,guest,"",204);
         request("DELETE",entry,guest,"",204);
         assertEquals(4,request("GET",item,null,"",200).get("averageRating").asInt());
         request("DELETE",item,guest,"",403);

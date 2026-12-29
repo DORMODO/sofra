@@ -14,7 +14,7 @@ import org.springframework.data.elasticsearch.core.geo.GeoPoint;
 import java.util.ArrayList;
 import java.util.List;
 
-@Document(indexName = "restaurant-portfolio-v1")
+@Document(indexName = "#{@environment.getProperty('sofra.index', 'restaurant-portfolio-v1')}")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

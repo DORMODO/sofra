@@ -33,7 +33,7 @@ export default function AuthButton() {
   if (isAuthenticated) {
     return (
       <DropdownMenu>
-        <DropdownMenuTrigger>
+        <DropdownMenuTrigger aria-label="Account menu">
           <Avatar>
             <AvatarFallback>U</AvatarFallback>
           </Avatar>
@@ -48,5 +48,5 @@ export default function AuthButton() {
     );
   }
 
-  return <Button onClick={handleLogin}>Login</Button>;
+  return <Button onClick={handleLogin}>Sign in</Button>;
 }

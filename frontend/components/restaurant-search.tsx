@@ -1,92 +1,61 @@
 "use client";
 
-import { useState } from "react";
-import { Search, Star } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { RestaurantSearchParams } from "@/domain/domain";
+import {useRef, useState} from "react";
+import {LocateFixed, Star, ArrowDownUp} from "lucide-react";
+import type {RestaurantSearchParams as Filters} from "@/domain/domain";
+import Hero from "./hero";
 
-interface RestaurantSearchProps {
-  searchRestaurants: (params: RestaurantSearchParams) => Promise<void>;
-}
-
-export default function RestaurantSearch(props: RestaurantSearchProps) {
-  const { searchRestaurants } = props;
-
-  const [query, setQuery] = useState("");
-  const [minRating, setMinRating] = useState<number | undefined>(undefined);
-
-  const [near, setNear] = useState<RestaurantSearchParams>({});
-  const [message, setMessage] = useState("");
-  function search(location = near, rating = minRating) {
-    return searchRestaurants({q: query, minRating: rating, ...location});
+export default function RestaurantSearch({filters, search, count}:{
+  filters:Filters; search:(params:Filters)=>void; count?:number
+}) {
+  const [query,setQuery] = useState("");
+  const [message,setMessage] = useState("");
+  const pending = useRef(0);
+  function apply(next:Filters) {
+    ++pending.current;
+    setMessage("");
+    search(next);
   }
-  function handleSearchFormSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    void search();
-  }
-  function handleMinRatingFilter(value: number) {
-    const rating = value === minRating ? undefined : value;
-    setMinRating(rating);
-    void searchRestaurants({q: query, minRating: rating, ...near});
-  }
-  function toggleNearby() {
-    if (near.radius) {
-      setNear({});
-      void search({});
-      return;
-    }
-    if (!navigator.geolocation) return setMessage("Location unavailable.");
+  function nearby() {
+    if(filters.radius) return apply({q:filters.q,minRating:filters.minRating,
+      order:filters.order==="nearest"?"relevance":filters.order});
+    if(!navigator.geolocation) return setMessage("Location unavailable.");
+    const id = ++pending.current;
     setMessage("Finding your location…");
-    navigator.geolocation.getCurrentPosition(({coords}) => {
-      const location = {latitude:coords.latitude, longitude:coords.longitude, radius:20};
-      setMessage("");
-      setNear(location);
-      void search(location);
-    }, () => setMessage("Location unavailable. Check browser permissions."), {timeout:10000});
+    navigator.geolocation.getCurrentPosition(({coords})=>{
+      if(id===pending.current) apply({...filters,latitude:coords.latitude,longitude:coords.longitude,
+        radius:20,order:"nearest"});
+    },()=>{if(id===pending.current) setMessage("Location unavailable. Check your browser permissions.");},
+    {timeout:10000});
   }
-
-  return (
-    <div>
-      <form onSubmit={handleSearchFormSubmit} className="flex gap-2 mb-4">
-        <Input
-          type="text"
-          placeholder="Search for restaurants..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="flex-grow"
-        />
-        <Button type="submit">
-          <Search className="mr-2 h-4 w-4" /> Search
-        </Button>
-      </form>
-      <p role="status">{message}</p>
-      <div className="flex flex-wrap mb-8 gap-2">
-        <Button onClick={toggleNearby} aria-pressed={!!near.radius}
-          variant={near.radius ? "default" : "outline"}>
-          {near.radius ? "Clear location" : "Within 20 km of me"}
-        </Button>
-        <Button
-          onClick={() => handleMinRatingFilter(2)}
-          variant={minRating === 2 ? "default" : "outline"}
-        >
-          <Star /> 2+
-        </Button>
-
-        <Button
-          onClick={() => handleMinRatingFilter(3)}
-          variant={minRating === 3 ? "default" : "outline"}
-        >
-          <Star /> 3+
-        </Button>
-
-        <Button
-          onClick={() => handleMinRatingFilter(4)}
-          variant={minRating === 4 ? "default" : "outline"}
-        >
-          <Star /> 4+
-        </Button>
+  return <>
+    <Hero query={query} setQuery={setQuery} submit={()=>{
+      apply({...filters,q:query.trim()});
+      document.getElementById("explore")?.scrollIntoView({block:"start"});
+    }}/>
+    <section id="explore" className="explore">
+      <div className="section-title">
+        <h2>Explore restaurants</h2>
+        <span aria-live="polite">{count != null && count}</span>
       </div>
-    </div>
-  );
+      <div className="filters">
+        <button onClick={nearby} aria-pressed={!!filters.radius}><LocateFixed size={16}/>
+          {filters.radius?"Within 20 km":"Near me"}</button>
+        {[3,4,4.5].map(n=><button key={n} aria-pressed={filters.minRating===n}
+          onClick={()=>apply({...filters,minRating:filters.minRating===n?undefined:n})}>
+          <Star size={14} fill="currentColor"/>{n}+</button>)}
+        <label><ArrowDownUp size={15}/><select aria-label="Sort restaurants" value={filters.order??"relevance"}
+          onChange={e=>apply({...filters,order:e.target.value as Filters["order"]})}>
+          <option value="relevance">Relevance</option><option value="rating">Top rated</option>
+          {filters.radius && <option value="nearest">Nearest</option>}
+        </select></label>
+      </div>
+    </section>
+    {message && <p className="mb-5" role="status">{message}</p>}
+    {(filters.q || filters.radius || filters.minRating || filters.order==="rating") &&
+      <div className="mb-5 flex gap-4 flex-wrap text-sm">
+        {filters.q && <span className="break-all">Results for “{filters.q}”</span>}
+        <button className="underline" onClick={()=>{setQuery("");apply({});}}>Clear all</button>
+      </div>}
+  </>;
 }

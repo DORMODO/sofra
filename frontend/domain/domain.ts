@@ -123,6 +123,7 @@ export interface UpdateReviewRequest {
 }
 
 export interface RestaurantSearchParams {
+  order?: "relevance" | "rating" | "nearest";
   q?: string;
   minRating?: number;
   latitude?: number;

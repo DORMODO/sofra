@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "@/components/authenticated-image";
+import Cover from "@/components/dish";
 import Link from "next/link";
 import {
   ChevronLeft,
@@ -118,17 +119,6 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
     return () => { active = false; };
   }, [reviewPage, sortOrder, params.id, restaurant, apiService]);
 
-  const getImageUrl = (restaurant: Restaurant) => {
-    if (
-      null != restaurant.photos &&
-      restaurant.photos.length > 0 &&
-      null != restaurant.photos[0].url
-    ) {
-      return `/api/photos/${restaurant.photos[0].url}`;
-    }
-    return null;
-  };
-
   const handleWriteAReview = async (restaurant: Restaurant) => {
     if (isAuthenticated) {
       router.push(`/restaurants/${restaurant.id}/review`);
@@ -231,20 +221,20 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
               {isAuthenticated && user?.profile.sub === restaurant.ownerId && (
                 <div className="text-black/60 cursor-pointer flex gap-4">
                   {/* Edit */}
-                  <div onClick={() => handleEditRestaurant(restaurant.id)}>
+                  <button aria-label="Edit restaurant" onClick={() => handleEditRestaurant(restaurant.id)}>
                     <PenLine />
-                  </div>
+                  </button>
                   {/* Delete */}
-                  <div onClick={() => openDeleteModal('restaurant')}>
+                  <button aria-label="Delete restaurant" onClick={() => openDeleteModal('restaurant')}>
                     <Trash2 />
-                  </div>
+                  </button>
                 </div>
               )}
             </div>
 
-            <p className="text-muted-foreground mb-2 flex">
-              {restaurant.address.city}, {restaurant.address.state} <Dot />{" "}
-              {restaurant.cuisineType} Cuisine <Dot />{" "}
+            <p className="text-muted-foreground mb-3 flex flex-wrap">
+              {[restaurant.address.streetName,restaurant.address.city,restaurant.address.state].filter(Boolean).join(", ")} <Dot />{" "}
+              {restaurant.cuisineType} Cuisine {restaurant.contactInformation && <Dot />}{" "}
               {restaurant.contactInformation}
             </p>
             <div className="flex items-center gap-2 mb-4">
@@ -277,13 +267,8 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
               )}
             </div>
           </div>
-          <div className="aspect-[4/3] relative">
-            <Image
-              src={getImageUrl(restaurant) || "/hero-image.jpg"}
-              alt={restaurant.name}
-              fill
-              className="object-cover rounded-lg"
-            />
+          <div className="aspect-[4/3] relative rounded-3xl overflow-hidden">
+            <Cover restaurant={restaurant}/>
           </div>
         </div>
 

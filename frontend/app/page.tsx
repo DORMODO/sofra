@@ -2,8 +2,8 @@
 
 import RestaurantSearch from "@/components/restaurant-search";
 import RestaurantList from "@/components/restaurant-list";
-import Hero from "@/components/hero";
-import { useEffect, useState } from "react";
+
+import { useEffect, useRef, useState } from "react";
 import { RestaurantSearchParams, RestaurantSummary } from "@/domain/domain";
 import { useAppContext } from "@/providers/app-context-provider";
 import {
@@ -19,6 +19,9 @@ import {
 export default function Home() {
   const { apiService } = useAppContext();
 
+  const latest = useRef(0);
+  const [failed,setFailed] = useState(false);
+  const [count,setCount] = useState<number>();
   const [loading, setLoading] = useState(true);
   const [restaurants, setRestaurants] = useState<RestaurantSummary[]>([]);
   const [page, setPage] = useState(1);
@@ -32,6 +35,10 @@ export default function Home() {
     params: RestaurantSearchParams,
     targetPage?: number,
   ) => {
+    const request = ++latest.current;
+    setFailed(false);
+    setCount(undefined);
+    setTotalPages(undefined);
     try {
       setLoading(true);
       setCurrentSearchParams(params);
@@ -39,7 +46,7 @@ export default function Home() {
       const paginatedParams = {
         ...params,
         page: targetPage ?? 1,
-        size: 8,
+        size: 9,
       };
 
       if (!apiService?.searchRestaurants) {
@@ -48,7 +55,8 @@ export default function Home() {
       }
       const restaurants = await apiService.searchRestaurants(paginatedParams);
 
-      if (restaurants) {
+      if (restaurants && request === latest.current) {
+        setCount(restaurants.pageable.totalElements);
         setPage(targetPage ?? 1);
         setTotalPages(restaurants.totalPages);
         setFirst(restaurants.first);
@@ -56,15 +64,16 @@ export default function Home() {
         setRestaurants(restaurants.content);
       }
     } catch (error) {
-      console.error("Error fetching restaurants:", error);
+      if(request === latest.current) setFailed(true);
     } finally {
-      setLoading(false);
+      if(request === latest.current) setLoading(false);
     }
   };
 
   const handlePageChange = async (newPage: number) => {
     setPage(newPage);
     await searchRestaurants(currentSearchParams, newPage);
+    document.getElementById("explore")?.scrollIntoView();
   };
 
   // Generate page numbers to display
@@ -121,10 +130,14 @@ export default function Home() {
 
   return (
     <div>
-      <Hero />
-      <main className="max-w-[1200px] mx-auto px-4 py-8">
-        <RestaurantSearch searchRestaurants={searchRestaurants} />
-        <RestaurantList loading={loading} restaurants={restaurants} />
+
+      <main className="guide">
+        <RestaurantSearch search={searchRestaurants} filters={currentSearchParams} count={count}/>
+        {failed ? <div className="notice" role="alert">
+          <h3>We couldn’t load the guide</h3>
+          <p>Check the connection to the catalog and try again.</p>
+          <button onClick={()=>searchRestaurants(currentSearchParams)} className="underline">Try again</button>
+        </div> : <RestaurantList loading={loading} restaurants={restaurants} />}
         {(totalPages ?? 0) > 1 && (
           <div className="mt-8">
             <Pagination>
