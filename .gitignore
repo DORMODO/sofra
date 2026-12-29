@@ -49,3 +49,7 @@ node_modules/
 .aws/
 *.pem
 *.key
+
+/live/.build-*/
+/live/.output
+/live/worker.mjs

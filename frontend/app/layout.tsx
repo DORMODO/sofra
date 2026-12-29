@@ -28,6 +28,11 @@ export default function RootLayout({
               <Link href="/" className="wordmark"><Citrus size={33} strokeWidth={2.4}/>Sofra</Link>
               <nav><Link href="/#explore">Explore</Link><AuthButton/></nav>
             </header>
+            {process.env.NEXT_PUBLIC_SOFRA_DEMO === "true" && (
+              <p className="text-center text-sm px-3 pb-4 text-muted-foreground">
+                Live demo · Fictional restaurants · Your reviews stay in this browser for 24 hours.
+              </p>
+            )}
             {children}
             <footer className="guide-footer"><span>Sofra</span><a href="#top">Back to top ↑</a></footer>
           </body>

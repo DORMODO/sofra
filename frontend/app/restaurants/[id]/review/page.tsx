@@ -22,6 +22,7 @@ export default function WriteReviewPage({
 }: {
   params: { id: string };
 }) {
+  const demo = process.env.NEXT_PUBLIC_SOFRA_DEMO === "true";
   const router = useRouter();
   const searchParams = useSearchParams();
   const reviewId = searchParams.get("reviewId");
@@ -143,7 +144,7 @@ export default function WriteReviewPage({
         <CardHeader>
           <CardTitle>{isEditing ? "Edit Review" : "Write a Review"}</CardTitle>
           <CardDescription>
-            Share your dining experience at this restaurant
+            {demo ? "Try a private review (up to 240 characters). Use sample text only." : "Share your dining experience at this restaurant"}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -154,6 +155,7 @@ export default function WriteReviewPage({
                 {Array.from({ length: 5 }).map((_, i) => (
                   <button
                     key={i}
+                    aria-label={String(i+1)+" stars"}
                     type="button"
                     onClick={() => setRating(i + 1)}
                     onMouseEnter={() => setHoveredRating(i + 1)}
@@ -176,6 +178,7 @@ export default function WriteReviewPage({
               <Label htmlFor="review">Your Review</Label>
               <Textarea
                 id="review"
+                maxLength={demo ? 240 : 3000}
                 placeholder="Tell us about your experience at this restaurant..."
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
@@ -184,7 +187,7 @@ export default function WriteReviewPage({
               />
             </div>
 
-            <div className="space-y-2">
+            {!demo && <div className="space-y-2">
               <Label>Photos</Label>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {previews.map((preview, index) => (
@@ -223,7 +226,7 @@ export default function WriteReviewPage({
               <p className="text-sm text-muted-foreground mt-2">
                 You can upload up to 8 photos
               </p>
-            </div>
+            </div>}
 
             <div className="flex gap-4">
               <Button
@@ -235,7 +238,7 @@ export default function WriteReviewPage({
               </Button>
               <Button
                 type="submit"
-                disabled={!rating || !content || isSubmitting}
+                disabled={!rating || !content.trim() || isSubmitting}
               >
                 {isSubmitting
                   ? "Uploading..."

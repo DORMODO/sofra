@@ -30,6 +30,9 @@ export default function AuthButton() {
     }
   };
 
+  if (process.env.NEXT_PUBLIC_SOFRA_DEMO === "true") {
+    return <a href="https://github.com/DORMODO/sofra" className="underline">GitHub</a>;
+  }
   if (isAuthenticated) {
     return (
       <DropdownMenu>

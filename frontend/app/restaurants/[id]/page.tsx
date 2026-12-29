@@ -42,6 +42,7 @@ import {
 export default function RestaurantPage({ params }: { params: { id: string } }) {
   const { apiService } = useAppContext();
   const { user, isAuthenticated, signinRedirect } = useAuth();
+  const demo = process.env.NEXT_PUBLIC_SOFRA_DEMO === "true";
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -120,7 +121,9 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
   }, [reviewPage, sortOrder, params.id, restaurant, apiService]);
 
   const handleWriteAReview = async (restaurant: Restaurant) => {
-    if (isAuthenticated) {
+    if (demo && reviews.some(r=>r.id==="mine")) {
+      router.push("/restaurants/"+restaurant.id+"/review?reviewId=mine");
+    } else if (demo || isAuthenticated) {
       router.push(`/restaurants/${restaurant.id}/review`);
     } else {
       await signinRedirect({state: {reviewRestaurant: restaurant.id}});
@@ -259,7 +262,7 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
               className="w-full md:w-auto"
               onClick={() => handleWriteAReview(restaurant)}
             >
-              Write a review
+              {demo && reviews.some(r=>r.id==="mine") ? "Edit your review" : "Write a review"}
             </Button>
             <div className="mt-4">
               {restaurant.geoLocation && (
@@ -319,7 +322,7 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
                       </p>
                     </div>
                   </div>
-                  {isAuthenticated && user?.profile.sub === review.writtenBy.id && (
+                  {((demo && review.id === "mine") || (isAuthenticated && user?.profile.sub === review.writtenBy.id)) && (
                     <div className="flex gap-2">
                       <Button
                         variant="ghost"

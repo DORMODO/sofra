@@ -1,11 +1,17 @@
-![Sofra restaurant guide on desktop and mobile with the technology stack](docs/sofra.png)
-
 # Sofra
+
+[![Open the live demo](https://img.shields.io/badge/Live_demo-Open_Sofra-125644?style=for-the-badge)](https://sofra-dormodo.youssef-7213.chatgpt.site)  **[Try Sofra in your browser](https://sofra-dormodo.youssef-7213.chatgpt.site)** · [Explore the live API](https://sofra-dormodo.youssef-7213.chatgpt.site/api/restaurants?order=rating&size=3)
+
+[![Sofra restaurant guide on desktop and mobile with the technology stack](docs/sofra.png)](https://sofra-dormodo.youssef-7213.chatgpt.site)
 
 [![Verify](https://github.com/DORMODO/sofra/actions/workflows/verify.yml/badge.svg)](https://github.com/DORMODO/sofra/actions/workflows/verify.yml)
 [Desktop preview](docs/desktop.png) · [Mobile preview](docs/mobile.png) · [API examples](postman/Restaurant.postman_collection.json) · [Run locally](#local-demo)
 
-Find nearby restaurants in Cairo, compare ratings, and write a review. The demo includes six fictional restaurants. The Next.js client calls a Java 21 and Spring Boot API through a same-origin proxy. Elasticsearch stores the catalog and Keycloak handles sign-in.
+Find nearby restaurants in Cairo, compare ratings, and write a review. Try searching for **Italian**, open **Forno Rosso**, and submit a sample review. No account required.
+
+**Live demo** · The exported Next.js interface talks to a [Cloudflare Worker API](live/api.mjs). It handles search, distance and rating filters, and review changes for six fictional restaurants. Your review stays in this browser for up to 24 hours in a first-party cookie. Use sample text only. For location-based results outside Cairo, try [a sample search centered on Zamalek](https://sofra-dormodo.youssef-7213.chatgpt.site/api/restaurants?order=nearest&latitude=30.062&longitude=31.216&radius=20).
+
+**Full application** · [Run locally](#local-demo) for the Java 21 and Spring Boot backend with Elasticsearch, Keycloak sign-in, restaurant management, and image uploads. These services are separate from the public sandbox.
 
 | Backend feature | Implementation |
 | --- | --- |
@@ -16,7 +22,7 @@ Find nearby restaurants in Cairo, compare ratings, and write a review. The demo 
 
 Based on the **Devtiro Restaurant Review App** tutorial and client, copyright 2025 Devtiro Ltd. See [LICENSE](LICENSE). This version adds the catalog API, search, ownership checks, authenticated photo display, local setup, and automated tests.
 
-## Behind a search
+## Behind a search in the Spring Boot application
 
 A visitor can search for Egyptian food, set a minimum rating, and choose **Near me**. The browser requests location only on demand. The API combines an Elasticsearch multi-match query with rating and geo-distance filters. Filtering and sorting happen before pagination.
 
