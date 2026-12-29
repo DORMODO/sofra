@@ -1,0 +1,14 @@
+{
+  "realm": "restaurant-review",
+  "enabled": true,
+  "clients": [{
+    "clientId": "restaurant-review-app",
+    "protocol": "openid-connect",
+    "publicClient": true,
+    "standardFlowEnabled": true,
+    "directAccessGrantsEnabled": false,
+    "redirectUris": ["http://localhost:3000/*", "http://localhost:3000"],
+    "webOrigins": ["http://localhost:3000"],
+    "attributes": {"pkce.code.challenge.method": "S256"}
+  }]
+}
