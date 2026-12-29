@@ -14,7 +14,7 @@ import org.springframework.data.elasticsearch.core.geo.GeoPoint;
 import java.util.ArrayList;
 import java.util.List;
 
-@Document(indexName = "restaurants")
+@Document(indexName = "restaurant-portfolio-v1")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -23,6 +23,7 @@ public class Restaurant {
 
     @Id
     private String id;
+    private org.springframework.data.elasticsearch.core.query.SeqNoPrimaryTerm seqNoPrimaryTerm;
 
     @Field(type = FieldType.Text)
     private String name;
@@ -39,18 +40,20 @@ public class Restaurant {
     @GeoPointField
     private GeoPoint geoLocation;
 
-    @Field(type = FieldType.Nested)
+    @Field(type = FieldType.Object)
     private Address address;
 
-    @Field(type = FieldType.Nested)
+    @Field(type = FieldType.Object)
     private OperatingHours operatingHours;
 
-    @Field(type = FieldType.Nested)
+    @Field(type = FieldType.Object)
+    @Builder.Default
     private List<Photo> photos = new ArrayList<>();
 
-    @Field(type = FieldType.Nested)
+    @Field(type = FieldType.Object)
+    @Builder.Default
     private List<Review> reviews = new ArrayList<>();
 
-    @Field(type = FieldType.Nested)
+    @Field(type = FieldType.Object)
     private User createdBy;
 }

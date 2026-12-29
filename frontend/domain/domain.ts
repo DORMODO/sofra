@@ -1,5 +1,6 @@
 // Interface definitions
 export interface Restaurant {
+  ownerId: string;
   id: string;
   name: string;
   cuisineType: string;
@@ -92,6 +93,7 @@ export interface PaginatedResponse<T> {
 
 // Request interfaces
 export interface CreateRestaurantRequest {
+  geoLocation?: GeoLocation;
   name: string;
   cuisineType: string;
   contactInformation: string;

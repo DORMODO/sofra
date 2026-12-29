@@ -14,8 +14,12 @@ import org.springframework.data.elasticsearch.annotations.FieldType;
 @Builder
 public class TimeRanges {
     @Field(type = FieldType.Keyword)
+    @jakarta.validation.constraints.NotNull
+    @jakarta.validation.constraints.Pattern(regexp="([01][0-9]|2[0-3]):[0-5][0-9]")
     private String openTime;
 
     @Field(type = FieldType.Keyword)
+    @jakarta.validation.constraints.NotNull
+    @jakarta.validation.constraints.Pattern(regexp="([01][0-9]|2[0-3]):[0-5][0-9]")
     private String closeTime;
 }

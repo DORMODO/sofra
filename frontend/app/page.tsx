@@ -38,11 +38,10 @@ export default function Home() {
 
       const paginatedParams = {
         ...params,
-        page: targetPage || page,
+        page: targetPage ?? 1,
         size: 8,
       };
 
-      console.log(`Searching for Restaurants: ${JSON.stringify(params)}`);
       if (!apiService?.searchRestaurants) {
         throw "ApiService is not initialized!";
         return;
@@ -50,6 +49,7 @@ export default function Home() {
       const restaurants = await apiService.searchRestaurants(paginatedParams);
 
       if (restaurants) {
+        setPage(targetPage ?? 1);
         setTotalPages(restaurants.totalPages);
         setFirst(restaurants.first);
         setLast(restaurants.last);
@@ -125,7 +125,7 @@ export default function Home() {
       <main className="max-w-[1200px] mx-auto px-4 py-8">
         <RestaurantSearch searchRestaurants={searchRestaurants} />
         <RestaurantList loading={loading} restaurants={restaurants} />
-        {totalPages && totalPages > 1 && (
+        {(totalPages ?? 0) > 1 && (
           <div className="mt-8">
             <Pagination>
               <PaginationContent>

@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/authenticated-image";
 import { Photo } from "@/domain/domain";
 import { Trash2 } from "lucide-react";
 
@@ -165,6 +165,14 @@ export default function RestaurantForm({
         </div>
       </div>
 
+      <fieldset className="grid grid-cols-2 gap-4">
+        <legend className="mb-2 font-semibold">Map coordinates (optional)</legend>
+        <label>Latitude<Input type="number" step="any" min="-90" max="90"
+          {...register("latitude", {valueAsNumber:true})} /></label>
+        <label>Longitude<Input type="number" step="any" min="-180" max="180"
+          {...register("longitude", {valueAsNumber:true})} /></label>
+      </fieldset>
+
       {/* Operating Hours Section */}
       <div>
         <h2 className="text-xl font-semibold mb-4">Operating Hours</h2>
@@ -273,7 +281,7 @@ export default function RestaurantForm({
               {previews.map((preview, index) => (
                 <div key={index} className="relative aspect-square group">
                   <Image
-                    src={preview || "/placeholder.svg"}
+                    src={preview || "/hero-image.jpg"}
                     alt={`Preview ${index + 1}`}
                     fill
                     className="object-cover rounded-md"

@@ -13,18 +13,25 @@ import org.springframework.data.elasticsearch.annotations.FieldType;
 @NoArgsConstructor
 @Builder
 public class OperatingHours {
-    @Field(type = FieldType.Keyword)
-    private String monday;
-    @Field(type = FieldType.Keyword)
-    private String tuesday;
-    @Field(type = FieldType.Keyword)
-    private String wednesday;
-    @Field(type = FieldType.Keyword)
-    private String thursday;
-    @Field(type = FieldType.Keyword)
-    private String friday;
-    @Field(type = FieldType.Keyword)
-    private String saturday;
-    @Field(type = FieldType.Keyword)
-    private String sunday;
+    @Field(type = FieldType.Object)
+    @jakarta.validation.Valid
+    private TimeRanges monday;
+    @Field(type = FieldType.Object)
+    @jakarta.validation.Valid
+    private TimeRanges tuesday;
+    @Field(type = FieldType.Object)
+    @jakarta.validation.Valid
+    private TimeRanges wednesday;
+    @Field(type = FieldType.Object)
+    @jakarta.validation.Valid
+    private TimeRanges thursday;
+    @Field(type = FieldType.Object)
+    @jakarta.validation.Valid
+    private TimeRanges friday;
+    @Field(type = FieldType.Object)
+    @jakarta.validation.Valid
+    private TimeRanges saturday;
+    @Field(type = FieldType.Object)
+    @jakarta.validation.Valid
+    private TimeRanges sunday;
 }

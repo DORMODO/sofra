@@ -9,6 +9,8 @@ import { useState } from "react";
 import axios from "axios";
 
 type FormData = {
+  latitude?: number;
+  longitude?: number;
   name: string;
   cuisineType: string;
   contactInformation: string;
@@ -72,7 +74,10 @@ export default function CreateRestaurantPage() {
   };
 
   const onSubmit = async (data: FormData) => {
-    console.log("Form submitted:", data);
+    if (Number.isFinite(data.latitude) !== Number.isFinite(data.longitude)) {
+      setError("Enter both coordinates or leave both blank.");
+      return;
+    }
 
     try {
       const createRestaurantRequest: CreateRestaurantRequest = {
@@ -80,6 +85,8 @@ export default function CreateRestaurantPage() {
         cuisineType: data.cuisineType,
         contactInformation: data.contactInformation,
         address: data.address,
+        geoLocation: Number.isFinite(data.latitude)
+          ? { latitude: data.latitude!, longitude: data.longitude! } : undefined,
         operatingHours: data.operatingHours,
         photoIds: data.photos,
       };
@@ -90,14 +97,15 @@ export default function CreateRestaurantPage() {
 
       setError(undefined);
 
-      await apiService.createRestaurant(createRestaurantRequest);
+      const created = await apiService.createRestaurant(createRestaurantRequest);
+      window.location.assign("/restaurants/" + created.id);
     } catch (err) {
       if (axios.isAxiosError(err)) {
         // This confirms it's an Axios error
         if (err.response?.status === 400) {
           // Extract the JSON error body
           const errorData = err.response.data?.message;
-          setError(errorData);
+          setError(errorData || "Check all fields, including opening and closing times.");
         } else {
           // Handle other status codes
           setError(`API Error: ${err.response?.status}: ${err.response?.data}`);

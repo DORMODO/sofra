@@ -24,7 +24,7 @@ const MapComponent = ({ location }: OpenStreetMapProps) => {
     if (!isClient || !mapRef.current) return;
 
     const initializeMap = async () => {
-      if (location && location.latitude && location.longitude) {
+      if (location && Number.isFinite(location.latitude) && Number.isFinite(location.longitude)) {
         // Dynamically import Leaflet
         const L = (await import("leaflet")).default;
         if (!mapRef.current) return;

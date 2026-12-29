@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/authenticated-image";
 import Link from "next/link";
 import {
   ChevronLeft,
@@ -40,7 +40,7 @@ import {
 
 export default function RestaurantPage({ params }: { params: { id: string } }) {
   const { apiService } = useAppContext();
-  const { isAuthenticated, signinRedirect } = useAuth();
+  const { user, isAuthenticated, signinRedirect } = useAuth();
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -48,6 +48,8 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
   const [restaurantsNear, setRestaurantsNear] = useState<
     RestaurantSummary[] | null
   >(null);
+  const [reviewPage, setReviewPage] = useState(1);
+  const [reviewPages, setReviewPages] = useState(0);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [sortOrder, setSortOrder] = useState<"datePosted,desc" | "datePosted,asc" | "rating,desc" | "rating,asc">(
     "datePosted,desc",
@@ -67,13 +69,10 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
         const restaurant = await apiService.getRestaurant(params.id);
         setRestaurant(restaurant);
 
-        const restaurantsNearBy = await apiService.searchRestaurants({
-          latitude: restaurant.geoLocation?.latitude,
-          longitude: restaurant.geoLocation?.longitude,
-          radius: 20,
-        });
-
-        setRestaurantsNear(restaurantsNearBy.content);
+        if (restaurant.geoLocation) {
+          const nearby = await apiService.searchRestaurants({...restaurant.geoLocation, radius: 20});
+          setRestaurantsNear(nearby.content.filter(item => item.id !== restaurant.id));
+        } else setRestaurantsNear([]);
 
         if (restaurant.reviews) {
           setReviews(restaurant.reviews);
@@ -88,13 +87,16 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
   }, [params.id, apiService]);
 
   useEffect(() => {
+    let active = true;
     const fetchReviews = async () => {
       try {
         if (apiService && restaurant) {
           const reviewsResponse = await apiService.getRestaurantReviews(
             params.id,
-            sortOrder,
+            sortOrder, reviewPage, 10,
           );
+          if (!active) return;
+          setReviewPages(reviewsResponse.totalPages);
           if (reviewsResponse && Array.isArray(reviewsResponse.content)) {
             setReviews(reviewsResponse.content);
           } else {
@@ -113,7 +115,8 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
       }
     };
     fetchReviews();
-  }, [sortOrder, params.id, restaurant, apiService]);
+    return () => { active = false; };
+  }, [reviewPage, sortOrder, params.id, restaurant, apiService]);
 
   const getImageUrl = (restaurant: Restaurant) => {
     if (
@@ -130,7 +133,7 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
     if (isAuthenticated) {
       router.push(`/restaurants/${restaurant.id}/review`);
     } else {
-      await signinRedirect();
+      await signinRedirect({state: {reviewRestaurant: restaurant.id}});
     }
   };
 
@@ -148,8 +151,9 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
   const handleDeleteReview = async () => {
     if (restaurant && reviewToDelete) {
       await apiService?.deleteReview(restaurant.id, reviewToDelete.id);
-      // Refresh reviews after deletion
+      if (apiService) setRestaurant(await apiService.getRestaurant(restaurant.id));
       const updatedReviews = reviews.filter(review => review.id !== reviewToDelete.id);
+      if (!updatedReviews.length && reviewPage > 1) setReviewPage(reviewPage - 1);
       setReviews(updatedReviews);
       setDeleteModalOpen(false);
       setReviewToDelete(null);
@@ -178,6 +182,7 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
   };
 
   const toggleDateSort = () => {
+    setReviewPage(1);
     setSortOrder((current) =>
       current.startsWith("datePosted") ?
         (current === "datePosted,desc" ? "datePosted,asc" : "datePosted,desc") :
@@ -186,6 +191,7 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
   };
 
   const toggleRatingSort = () => {
+    setReviewPage(1);
     setSortOrder((current) =>
       current.startsWith("rating") ?
         (current === "rating,desc" ? "rating,asc" : "rating,desc") :
@@ -206,7 +212,7 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
   if (loading || null == restaurant) {
     return (
       <div className="max-w-[1200px] mx-auto px-4 py-8">
-        <p>Loading...</p>
+        <p>{loading ? "Loading..." : "Restaurant unavailable."}</p>
       </div>
     );
   }
@@ -222,7 +228,7 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
           <div>
             <div className="flex justify-between">
               <h1 className="text-4xl font-bold mb-2">{restaurant.name}</h1>
-              {isAuthenticated && (
+              {isAuthenticated && user?.profile.sub === restaurant.ownerId && (
                 <div className="text-black/60 cursor-pointer flex gap-4">
                   {/* Edit */}
                   <div onClick={() => handleEditRestaurant(restaurant.id)}>
@@ -255,7 +261,7 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
                 ))}
               </div>
               <span className="text-muted-foreground">
-                ({restaurant?.totalReviews || 0} reviews)
+                {restaurant.averageRating?.toFixed(1)} / 5 · {restaurant.totalReviews || 0} reviews
               </span>
             </div>
             <Button
@@ -273,7 +279,7 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
           </div>
           <div className="aspect-[4/3] relative">
             <Image
-              src={getImageUrl(restaurant) || "/placeholder.svg"}
+              src={getImageUrl(restaurant) || "/hero-image.jpg"}
               alt={restaurant.name}
               fill
               className="object-cover rounded-lg"
@@ -281,7 +287,7 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
           </div>
         </div>
 
-        {restaurantsNear && (
+        {restaurantsNear && restaurantsNear.length > 0 && (
           <div className="space-y-6 mb-16">
             <h2 className="text-2xl font-semibold">Restaurants Nearby</h2>
             <RestaurantList
@@ -328,7 +334,7 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
                       </p>
                     </div>
                   </div>
-                  {isAuthenticated && (
+                  {isAuthenticated && user?.profile.sub === review.writtenBy.id && (
                     <div className="flex gap-2">
                       <Button
                         variant="ghost"
@@ -370,7 +376,7 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
                       .filter((photo) => null !== photo.url)
                       .map((photo) => (
                         <div
-                          key={photo.id}
+                          key={photo.url}
                           className="relative aspect-square"
                         >
                           <Image
@@ -392,6 +398,16 @@ export default function RestaurantPage({ params }: { params: { id: string } }) {
             </div>
           )}
         </div>
+
+        {reviewPages > 1 && (
+          <nav aria-label="Reviews" className="flex gap-4 items-center mt-6">
+            <Button variant="outline" disabled={reviewPage <= 1}
+              onClick={() => setReviewPage(reviewPage - 1)}>Previous</Button>
+            <span>{reviewPage} / {reviewPages}</span>
+            <Button variant="outline" disabled={reviewPage >= reviewPages}
+              onClick={() => setReviewPage(reviewPage + 1)}>Next</Button>
+          </nav>
+        )}
 
         {/* Shared Delete Modal */}
         <AlertDialog open={deleteModalOpen} onOpenChange={setDeleteModalOpen}>

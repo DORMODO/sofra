@@ -12,7 +12,12 @@ export const oidcConfig = {
     process.env.NEXT_PUBLIC_KEYCLOAK_REALM,
   client_id: process.env.NEXT_PUBLIC_KEYCLOAK_CLIENT_ID,
   redirect_uri: oidcRedirectUri,
-  onSigninCallback: () => {
+  onSigninCallback: (user?: import("oidc-client-ts").User) => {
+    const state = user?.state as {reviewRestaurant?: string} | undefined;
+    if (state?.reviewRestaurant && /^[a-zA-Z0-9_-]+$/.test(state.reviewRestaurant)) {
+      window.location.replace("/restaurants/" + state.reviewRestaurant + "/review");
+      return;
+    }
     // Avoid page reload on successful sign-in
     window.history.replaceState({}, document.title, window.location.pathname);
   },

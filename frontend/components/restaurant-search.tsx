@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { Search, Star } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -16,47 +16,35 @@ export default function RestaurantSearch(props: RestaurantSearchProps) {
   const [query, setQuery] = useState("");
   const [minRating, setMinRating] = useState<number | undefined>(undefined);
 
-  // Use a ref to track if this is the initial render
-  const isInitialMount = useRef(true);
-
-  const handleSearch = async () => {
-    await searchRestaurants({
-      q: query,
-      minRating,
-    });
-  };
-
-  const handleSearchFormSubmit = async (e: React.FormEvent) => {
+  const [near, setNear] = useState<RestaurantSearchParams>({});
+  const [message, setMessage] = useState("");
+  function search(location = near, rating = minRating) {
+    return searchRestaurants({q: query, minRating: rating, ...location});
+  }
+  function handleSearchFormSubmit(e: React.FormEvent) {
     e.preventDefault();
-    await handleSearch();
-  };
-
-  const handleMinRatingFilter = async (value: number) => {
-    // First update the state
-    if (minRating !== value) {
-      // Selecting a new rating
-      setMinRating(value);
-
-      // Wait until next tick to ensure state is updated
-      setTimeout(() => {
-        searchRestaurants({
-          q: query,
-          minRating: value, // Use the new value directly
-        });
-      }, 0);
-    } else {
-      // Deselecting the current rating
-      setMinRating(undefined);
-
-      // Wait until next tick to ensure state is updated
-      setTimeout(() => {
-        searchRestaurants({
-          q: query,
-          minRating: undefined, // Use undefined directly
-        });
-      }, 0);
+    void search();
+  }
+  function handleMinRatingFilter(value: number) {
+    const rating = value === minRating ? undefined : value;
+    setMinRating(rating);
+    void searchRestaurants({q: query, minRating: rating, ...near});
+  }
+  function toggleNearby() {
+    if (near.radius) {
+      setNear({});
+      void search({});
+      return;
     }
-  };
+    if (!navigator.geolocation) return setMessage("Location unavailable.");
+    setMessage("Finding your location…");
+    navigator.geolocation.getCurrentPosition(({coords}) => {
+      const location = {latitude:coords.latitude, longitude:coords.longitude, radius:20};
+      setMessage("");
+      setNear(location);
+      void search(location);
+    }, () => setMessage("Location unavailable. Check browser permissions."), {timeout:10000});
+  }
 
   return (
     <div>
@@ -72,7 +60,12 @@ export default function RestaurantSearch(props: RestaurantSearchProps) {
           <Search className="mr-2 h-4 w-4" /> Search
         </Button>
       </form>
-      <div className="flex mb-8 gap-2">
+      <p role="status">{message}</p>
+      <div className="flex flex-wrap mb-8 gap-2">
+        <Button onClick={toggleNearby} aria-pressed={!!near.radius}
+          variant={near.radius ? "default" : "outline"}>
+          {near.radius ? "Clear location" : "Within 20 km of me"}
+        </Button>
         <Button
           onClick={() => handleMinRatingFilter(2)}
           variant={minRating === 2 ? "default" : "outline"}

@@ -10,6 +10,8 @@ import axios from "axios";
 import { useRouter, useSearchParams } from "next/navigation";
 
 type FormData = {
+  latitude?: number;
+  longitude?: number;
   name: string;
   cuisineType: string;
   contactInformation: string;
@@ -90,6 +92,8 @@ function CreateRestaurantPage() {
 
         // Update form with restaurant data
         methods.reset({
+          latitude: restaurant.geoLocation?.latitude,
+          longitude: restaurant.geoLocation?.longitude,
           name: restaurant.name,
           cuisineType: restaurant.cuisineType,
           contactInformation: restaurant.contactInformation,
@@ -141,7 +145,10 @@ function CreateRestaurantPage() {
   };
 
   const onSubmit = async (data: FormData) => {
-    console.log("Form submitted:", data);
+    if (Number.isFinite(data.latitude) !== Number.isFinite(data.longitude)) {
+      setError("Enter both coordinates or leave both blank.");
+      return;
+    }
 
     try {
       const updateRestaurantRequest: CreateRestaurantRequest = {
@@ -149,6 +156,8 @@ function CreateRestaurantPage() {
         cuisineType: data.cuisineType,
         contactInformation: data.contactInformation,
         address: data.address,
+        geoLocation: Number.isFinite(data.latitude)
+          ? { latitude: data.latitude!, longitude: data.longitude! } : undefined,
         operatingHours: data.operatingHours,
         photoIds: data.photos,
       };
@@ -177,7 +186,7 @@ function CreateRestaurantPage() {
         if (err.response?.status === 400) {
           // Extract the JSON error body
           const errorData = err.response.data?.message;
-          setError(errorData);
+          setError(errorData || "Check all fields, including opening and closing times.");
         } else {
           // Handle other status codes
           setError(`API Error: ${err.response?.status}: ${err.response?.data}`);

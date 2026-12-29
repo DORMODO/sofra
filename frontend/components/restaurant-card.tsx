@@ -1,6 +1,6 @@
-import Image from "next/image";
+import Image from "@/components/authenticated-image";
 import Link from "next/link";
-import { Star, Heart, Share2 } from "lucide-react";
+import { Star } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { RestaurantSummary } from "@/domain/domain";
 
@@ -40,7 +40,7 @@ export default function RestaurantCard({ restaurant }: RestaurantCardProps) {
           <div className="aspect-[4/3] relative mb-4">
             <Image
               src={
-                getImage(restaurant) || "/placeholder.svg?height=300&width=400"
+                getImage(restaurant) || "/hero-image.jpg"
               }
               alt={restaurant.name}
               fill
@@ -64,14 +64,11 @@ export default function RestaurantCard({ restaurant }: RestaurantCardProps) {
             {/* {restaurant.latestReview?.content} */}
             {restaurant.cuisineType} Cuisine
           </p>
-          <div className="flex justify-between border-t pt-4">
-            <button className="flex items-center gap-1 text-muted-foreground hover:text-primary">
-              <Heart className="w-5 h-5" />
-            </button>
-            <button className="flex items-center gap-1 text-muted-foreground hover:text-primary">
-              <Share2 className="w-5 h-5" />
-            </button>
-          </div>
+          <p className="border-t pt-4 text-sm">
+            {restaurant.totalReviews
+              ? (restaurant.averageRating ?? 0).toFixed(1) + " / 5 · " + restaurant.totalReviews + " reviews"
+              : "No reviews yet"}
+          </p>
         </div>
       </Card>
     </Link>

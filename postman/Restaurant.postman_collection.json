@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Restaurant Photos • local",
+    "name": "Restaurant Review • local",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -10,6 +10,14 @@
     },
     {
       "key": "filename",
+      "value": ""
+    },
+    {
+      "key": "restaurantId",
+      "value": ""
+    },
+    {
+      "key": "reviewId",
       "value": ""
     }
   ],
@@ -109,6 +117,136 @@
           }
         }
       ]
+    },
+    {
+      "name": "Create restaurant",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/restaurants",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Nile Table\",\n  \"cuisineType\": \"Egyptian\",\n  \"address\": {\n    \"city\": \"Cairo\",\n    \"country\": \"Egypt\"\n  },\n  \"geoLocation\": {\n    \"latitude\": 30.0444,\n    \"longitude\": 31.2357\n  },\n  \"operatingHours\": {\n    \"monday\": {\n      \"openTime\": \"09:00\",\n      \"closeTime\": \"21:00\"\n    }\n  }\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"restaurantId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read restaurant",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/restaurants/{{restaurantId}}",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Update restaurant",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/restaurants/{{restaurantId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Nile Table\",\n  \"cuisineType\": \"Egyptian\",\n  \"address\": {\n    \"city\": \"Cairo\",\n    \"country\": \"Egypt\"\n  },\n  \"geoLocation\": {\n    \"latitude\": 30.0444,\n    \"longitude\": 31.2357\n  },\n  \"operatingHours\": {\n    \"monday\": {\n      \"openTime\": \"09:00\",\n      \"closeTime\": \"21:00\"\n    }\n  },\n  \"contactInformation\": \"Demo\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Post review",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/restaurants/{{restaurantId}}/reviews",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"content\": \"Excellent koshari\",\n  \"rating\": 5\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"reviewId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read review",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/restaurants/{{restaurantId}}/reviews/{{reviewId}}",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Update review",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/restaurants/{{restaurantId}}/reviews/{{reviewId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"content\": \"Excellent koshari, busy at lunch\",\n  \"rating\": 4\n}"
+        }
+      }
+    },
+    {
+      "name": "Sort reviews",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/restaurants/{{restaurantId}}/reviews?sort=rating,desc&page=1&size=10",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Find nearby",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/restaurants?q=Nile&latitude=30.04&longitude=31.23&radius=10&minRating=4",
+        "auth": {
+          "type": "noauth"
+        }
+      }
     }
   ]
 }

@@ -45,7 +45,8 @@ export class AxiosApiService implements ApiService {
       async (config: InternalAxiosRequestConfig) => {
         const headers = new AxiosHeaders(config.headers);
 
-        if (this.auth.isAuthenticated) {
+        if (this.auth.isAuthenticated && !headers.has("Authorization")) {
+          let token = this.auth.user?.access_token;
           // Check if token needs refresh
           const expiresAt = this.auth.user?.expires_at;
           const isExpiringSoon =
@@ -53,14 +54,14 @@ export class AxiosApiService implements ApiService {
 
           if (isExpiringSoon) {
             try {
-              await this.auth.signinSilent();
+              token = (await this.auth.signinSilent())?.access_token ?? token;
             } catch (error) {
               console.error("Token refresh failed:", error);
               // Continue with existing token if refresh fails
             }
           }
 
-          headers.setAuthorization(`Bearer ${this.auth.user?.access_token}`);
+          headers.setAuthorization(`Bearer ${token}`);
         }
 
         config.headers = headers;
@@ -74,21 +75,13 @@ export class AxiosApiService implements ApiService {
     this.api.interceptors.response.use(
       (response) => response,
       async (error: AxiosError) => {
-        if (error.response?.status === 401) {
-          try {
-            await this.auth.signinSilent();
-            // Retry the original request
-            if (error.config) {
-              const headers = new AxiosHeaders(error.config.headers);
-              headers.setAuthorization(
-                `Bearer ${this.auth.user?.access_token}`,
-              );
-              error.config.headers = headers;
-              return this.api.request(error.config);
-            }
-          } catch (refreshError) {
-            // If silent refresh fails, redirect to login
-            await this.auth.signinRedirect();
+        const config = error.config as (InternalAxiosRequestConfig & {retried?: boolean}) | undefined;
+        if (error.response?.status === 401 && config && !config.retried && this.auth.isAuthenticated) {
+          config.retried = true;
+          const refreshed = await this.auth.signinSilent();
+          if (refreshed) {
+            config.headers.setAuthorization("Bearer " + refreshed.access_token);
+            return this.api.request(config);
           }
         }
         return Promise.reject(error);
